@@ -312,61 +312,42 @@ mkdir -p src/features/history
 mkdir -p src/utils
 ```
 
+**작업 목표:**
+1. localStorage 연동 기능 구현
+2. 추천 히스토리를 관리하는 historySlice 작성
+3. 모든 UI 컴포넌트 작성
+
 **1단계: localStorage 유틸리티 작성**
-```javascript
-// src/utils/localStorage.js
-const STORAGE_KEY = 'weather-menu-history'
-
-export const loadHistoryFromStorage = () => {
-  try {
-    const serializedHistory = localStorage.getItem(STORAGE_KEY)
-    return serializedHistory ? JSON.parse(serializedHistory) : []
-  } catch (err) {
-    console.error('Failed to load history from localStorage:', err)
-    return []
-  }
-}
-
-export const saveHistoryToStorage = (history) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
-  } catch (err) {
-    console.error('Failed to save history to localStorage:', err)
-  }
-}
-```
+- `src/utils/localStorage.js` 파일 생성
+- localStorage에서 데이터를 불러오는 함수 작성
+- localStorage에 데이터를 저장하는 함수 작성
+- try-catch를 사용해서 에러 처리 포함
+- 저장할 키 이름: 'weather-menu-history'
 
 **2단계: historySlice 작성**
-```javascript
-// src/features/history/historySlice.js
-import { createSlice } from '@reduxjs/toolkit'
-import { loadHistoryFromStorage, saveHistoryToStorage } from '../../utils/localStorage'
+- `src/features/history/historySlice.js` 파일 생성
+- localStorage 유틸리티 함수들을 import해서 사용
+- 초기 상태: localStorage에서 불러온 추천 기록 배열
+- 필요한 액션들:
+  - 새로운 추천 기록 추가 (최신 항목이 맨 앞에 오도록)
+  - 특정 기록 삭제 (배열 인덱스 사용)
+  - 전체 기록 삭제
+- 각 액션마다 localStorage에도 저장하는 로직 포함
 
-const historySlice = createSlice({
-  name: 'history',
-  initialState: {
-    recommendations: loadHistoryFromStorage()  // 페이지 로드 시 localStorage에서 불러오기
-  },
-  reducers: {
-    addRecommendation: (state, action) => {
-      state.recommendations.unshift(action.payload)  // 최신 항목을 맨 앞에 추가
-      saveHistoryToStorage(state.recommendations)    // localStorage에 저장
-    },
-    removeRecommendation: (state, action) => {
-      const index = action.payload
-      state.recommendations.splice(index, 1)
-      saveHistoryToStorage(state.recommendations)
-    },
-    clearAllHistory: (state) => {
-      state.recommendations = []
-      saveHistoryToStorage([])
-    }
-  }
-})
+**3단계: UI 컴포넌트 작성**
+- 각 기능별로 컴포넌트 파일 생성
+- useSelector와 useDispatch를 사용해서 Redux와 연결
+- Tailwind CSS를 사용해서 스타일링
+- 컴포넌트들:
+  - 날씨 선택 버튼들
+  - 메뉴 추천 버튼
+  - 추천 결과 표시
+  - 히스토리 목록과 삭제 버튼들
 
-export const { addRecommendation, removeRecommendation, clearAllHistory } = historySlice.actions
-export default historySlice.reducer
-```
+**참고사항:**
+- localStorage는 문자열만 저장 가능 (JSON.stringify/parse 사용)
+- useSelector로 상태 읽기, useDispatch로 액션 실행
+- 컴포넌트는 기능별로 분리해서 작성
 
 ---
 
@@ -502,7 +483,7 @@ git commit -m "resolve: develop 브랜치 충돌 해결"
 
 **A:** 소통 방법:
 
-1. **일일 진행 상황**: 디스코드에 간단히 공유
+1. **일일 진행 상황**: 카카오톡에 간단히 공유
    ```
    [Day-2 진행상황]
    - weatherSlice 기본 구조 완성
