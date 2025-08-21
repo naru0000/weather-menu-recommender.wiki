@@ -1,12 +1,12 @@
 # Weather Menu Recommender - 작업 가이드
 
 ## 목차
-1. [[프로젝트 시작하기](https://claude.ai/chat/de357f4c-357f-49c8-9fd0-0543d29ac5e0#%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0)](#프로젝트-시작하기)
-2. [[프로젝트 구조 이해하기](https://claude.ai/chat/de357f4c-357f-49c8-9fd0-0543d29ac5e0#%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B5%AC%EC%A1%B0-%EC%9D%B4%ED%95%B4%ED%95%98%EA%B8%B0)](#프로젝트-구조-이해하기)
-3. [[Redux Toolkit 기초](https://claude.ai/chat/de357f4c-357f-49c8-9fd0-0543d29ac5e0#redux-toolkit-%EA%B8%B0%EC%B4%88)](#redux-toolkit-기초)
-4. [[팀원별 작업 가이드](https://claude.ai/chat/de357f4c-357f-49c8-9fd0-0543d29ac5e0#%ED%8C%80%EC%9B%90%EB%B3%84-%EC%9E%91%EC%97%85-%EA%B0%80%EC%9D%B4%EB%93%9C)](#팀원별-작업-가이드)
-5. [[Git 협업 워크플로우](https://claude.ai/chat/de357f4c-357f-49c8-9fd0-0543d29ac5e0#git-%ED%98%91%EC%97%85-%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0)](#git-협업-워크플로우)
-6. [[자주 묻는 질문](https://claude.ai/chat/de357f4c-357f-49c8-9fd0-0543d29ac5e0#%EC%9E%90%EC%A3%BC-%EB%AC%BB%EB%8A%94-%EC%A7%88%EB%AC%B8)](#자주-묻는-질문)
+1. [[프로젝트 시작하기](#프로젝트-시작하기)]
+2. [[프로젝트 구조 이해하기](#프로젝트-구조-이해하기)]
+3. [[Redux Toolkit 기초](#redux-toolkit-기초)]
+4. [[팀원별 작업 가이드](#팀원별-작업-가이드)]
+5. [[Git 협업 워크플로우](#git-협업-워크플로우)]
+6. [[자주 묻는 질문](#자주-묻는-질문)]
 
 ---
 
