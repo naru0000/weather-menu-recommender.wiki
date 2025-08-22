@@ -2,11 +2,12 @@
 
 ## 목차
 1. [[프로젝트 시작하기](#프로젝트-시작하기)]
-2. [[프로젝트 구조 이해하기](#프로젝트-구조-이해하기)]
+2. [[프로젝트 구조 이해하기]#프로젝트-구조-이해하기)]
 3. [[Redux Toolkit 기초](#redux-toolkit-기초)]
 4. [[팀원별 작업 가이드](#팀원별-작업-가이드)]
-5. [[Git 협업 워크플로우](#git-협업-워크플로우)]
-6. [[자주 묻는 질문]](#자주-묻는-질문)]
+5. [[추가 기능 구현 가이드](#추가-기능-구현-가이드)]
+6. [[Git 협업 워크플로우](#git-협업-워크플로우)]
+7. [[자주 묻는 질문](#자주-묻는-질문)]
 
 ---
 
@@ -60,12 +61,16 @@ weather-menu-recommender/
 │   │   │   ├── weatherSlice.js    # 날씨 선택 상태 (팀원 A)
 │   │   │   ├── temperatureSlice.js # 온도 선택 상태 (팀원 B)
 │   │   │   ├── menuSlice.js       # 메뉴 추천 로직 (팀원 B)
-│   │   │   └── historySlice.js    # 히스토리 관리 (팀원 C)
+│   │   │   ├── historySlice.js    # 히스토리 관리 (팀원 C)
+│   │   │   ├── excludeSlice.js    # 제외 음식 관리 (추가 기능)
+│   │   │   └── favoritesSlice.js  # 즐겨찾기 관리 (추가 기능)
 │   │   ├── selector/              # UI 컴포넌트만 모음
 │   │   │   ├── WeatherSelector.jsx # 날씨 선택 UI (팀원 A)
 │   │   │   ├── TemperatureSelector.jsx # 온도 선택 UI (팀원 B)
 │   │   │   ├── MenuRecommender.jsx # 메뉴 추천 UI (팀원 B)
-│   │   │   └── HistoryList.jsx    # 히스토리 UI (팀원 C)
+│   │   │   ├── HistoryList.jsx    # 히스토리 UI (팀원 C)
+│   │   │   ├── ExcludeManager.jsx # 제외 음식 관리 UI (추가)
+│   │   │   └── FavoritesList.jsx  # 즐겨찾기 UI (추가)
 │   │   └── data/                  # 정적 데이터
 │   │       └── menuData.json      # 메뉴 데이터 (JSON)
 │   ├── assets/                    # 정적 자원
@@ -96,6 +101,7 @@ import { setWeather, clearWeather } from '../slice/weatherSlice'
 // MenuRecommender.jsx에서 (여러 slice 조합)
 import { selectWeather } from '../slice/weatherSlice'
 import { selectTemperature } from '../slice/temperatureSlice'
+import { selectExcludedFoods } from '../slice/excludeSlice'
 import { recommendMenu } from '../slice/menuSlice'
 import menuData from '../data/menuData.json'
 
@@ -104,6 +110,8 @@ import weatherReducer from '../features/slice/weatherSlice'
 import temperatureReducer from '../features/slice/temperatureSlice'
 import menuReducer from '../features/slice/menuSlice'
 import historyReducer from '../features/slice/historySlice'
+import excludeReducer from '../features/slice/excludeSlice'
+import favoritesReducer from '../features/slice/favoritesSlice'
 ```
 
 ### 개발 환경 완료 사항
@@ -127,6 +135,8 @@ Redux는 **전역 상태 관리** 라이브러리입니다. 여러 컴포넌트�
 - 온도 선택 (추운날/더운날) → 메뉴 추천에서 사용
 - 날씨+온도 조합 → 최적화된 메뉴 추천
 - 추천받은 메뉴 → 히스토리에 저장
+- 제외 음식 목록 → 모든 추천에서 필터링
+- 즐겨찾기 목록 → 특별 추천 모드
 
 ### 확정된 상태 구조
 
@@ -134,18 +144,22 @@ Redux는 **전역 상태 관리** 라이브러리입니다. 여러 컴포넌트�
 // 전체 Redux 상태 구조
 {
   weather: {
-
+    selected: null | 'cloudy' | 'rainy' | 'sunny'
   },
   temperature: {
-
+    selected: null | 'cold' | 'hot'
   },
   menu: {
-
-    }
+    currentRecommendation: null | object
   },
   history: {
-
-    ]
+    recommendations: array
+  },
+  exclude: {
+    excludedFoods: array
+  },
+  favorites: {
+    items: array
   }
 }
 ```
@@ -313,11 +327,13 @@ git push -u origin feature/temperature-menu
    - 현재 추천된 메뉴를 어떻게 저장할까요?
    - 랜덤 추천 로직은 어디에 구현해야 할까요?
    - 날씨와 온도 상태를 어떻게 가져와서 사용할까요?
+   - **제외 음식 필터링**은 어떻게 적용할까요?
    
    **💡 힌트:**
    - 다른 slice의 상태도 참조할 수 있어요
    - `Math.random()`과 배열의 `length`를 활용해보세요
    - 여러 조건문으로 단계별로 처리해보세요
+   - 제외 음식 목록을 받아서 `filter()` 메서드 활용해보세요
 
 4. **컴포넌트 완성**
 
@@ -325,6 +341,7 @@ git push -u origin feature/temperature-menu
    - TemperatureSelector는 WeatherSelector와 어떻게 다를까요?
    - MenuRecommender에서는 어떤 상태들을 읽어와야 할까요?
    - "오늘 뭐 먹지?" 버튼을 클릭하면 어떤 일이 일어나야 할까요?
+   - 제외 음식 상태도 함께 고려해야 할까요?
    
    **💡 힌트:**
    - 기존 컴포넌트 패턴을 재사용해보세요
@@ -336,15 +353,16 @@ git push -u origin feature/temperature-menu
 - JSON 데이터 import 및 활용
 - 복잡한 조건부 로직 구현
 - Math.random()을 활용한 랜덤 선택
+- 배열 필터링을 통한 조건부 데이터 처리
 
-### 팀원 C: 히스토리 관리 + 통합
+### 팀원 C: 히스토리 관리 + 통합 + 추가 기능
 
 **담당 브랜치:** `feature/history-integration`
 
 **담당 기능:**
-- historySlice 완성 및 Redux store 설정
-- HistoryList 컴포넌트, localStorage 연동
-- 전체 App.jsx 통합 및 스타일링
+- historySlice, excludeSlice, favoritesSlice 완성 및 Redux store 설정
+- HistoryList, ExcludeManager, FavoritesList 컴포넌트
+- localStorage 연동, 전체 App.jsx 통합 및 스타일링
 
 **작업 순서:**
 
@@ -362,6 +380,7 @@ git push -u origin feature/history-integration
    **🤔 생각해보세요:**
    - 모든 slice를 어떻게 하나의 store에 연결할까요?
    - 각 slice에는 어떤 이름을 붙여야 할까요?
+   - 총 6개의 slice(weather, temperature, menu, history, exclude, favorites)를 연결해야 해요
    
    **💡 힌트:**
    - `configureStore`를 사용해보세요
@@ -389,22 +408,46 @@ git push -u origin feature/history-integration
    
    **💡 힌트:**
    - 초기 상태를 localStorage에서 불러와보세요
-   - 배열 메서드들을 활용해보세요 (push, filter 등)
+   - 배열 메서드들을 활용해보세요 (unshift, filter 등)
    - 각 액션 후에 localStorage에 저장해보세요
 
-4. **HistoryList 컴포넌트 완성** (`src/features/selector/HistoryList.jsx`)
+4. **excludeSlice 완성** (`src/features/slice/excludeSlice.js`)
 
    **🤔 생각해보세요:**
-   - 히스토리 배열을 어떻게 화면에 표시할까요?
-   - 각 기록마다 삭제 버튼을 어떻게 연결할까요?
-   - 히스토리가 비어있을 때는 무엇을 보여줄까요?
+   - 제외 음식 목록은 어떤 형태로 저장할까요?
+   - 음식 이름만 저장할까요, 아니면 더 많은 정보가 필요할까요?
+   - 중복 추가를 어떻게 방지할까요?
    
    **💡 힌트:**
-   - 배열의 `map` 메서드를 활용해보세요
-   - 각 기록의 고유 ID를 활용해보세요
-   - 조건부 렌더링을 사용해보세요
+   - 각 제외 음식에 고유 ID를 부여해보세요
+   - 추가 시간(timestamp) 정보도 함께 저장해보세요
+   - 중복 체크 로직을 추가해보세요
 
-5. **App.jsx 통합 작업**
+5. **favoritesSlice 완성** (`src/features/slice/favoritesSlice.js`)
+
+   **🤔 생각해보세요:**
+   - 즐겨찾기 항목에는 어떤 정보가 들어가야 할까요?
+   - 이미 즐겨찾기에 있는 메뉴를 다시 추가하려면?
+   - 즐겨찾기에서 랜덤 추천하는 로직은 어디에?
+   
+   **💡 힌트:**
+   - 메뉴 객체 전체를 저장해보세요
+   - 중복 체크 로직을 구현해보세요
+   - 랜덤 선택 함수를 slice 내에 만들어보세요
+
+6. **컴포넌트 작성**
+
+   **🤔 생각해보세요:**
+   - HistoryList: 히스토리 배열을 어떻게 화면에 표시할까요?
+   - ExcludeManager: 입력 필드와 목록을 어떻게 구성할까요?
+   - FavoritesList: 즐겨찾기 아이템들을 어떻게 예쁘게 표시할까요?
+   
+   **💡 힌트:**
+   - 각 컴포넌트마다 해당하는 slice의 상태와 액션을 연결
+   - 입력 폼은 useState와 함께 활용
+   - 조건부 렌더링으로 빈 목록 처리
+
+7. **App.jsx 통합 작업**
 
    **🤔 생각해보세요:**
    - 모든 컴포넌트를 어떻게 하나의 화면에 배치할까요?
@@ -421,11 +464,107 @@ git push -u origin feature/history-integration
 - localStorage와 Redux 상태 동기화
 - 여러 컴포넌트를 하나의 앱으로 통합
 - 자동 상태 업데이트 로직 구현
+- 복잡한 상태 관리와 사용자 입력 처리
 
 **중요한 작업 순서:**
 1. 먼저 store 설정을 완료해야 다른 팀원들이 Redux 테스트 가능
 2. 다른 팀원들의 slice 작업 완료 후 통합 작업 진행
 3. 메뉴 추천과 히스토리 연동은 마지막에 구현
+4. 추가 기능(exclude, favorites)은 기본 기능 완성 후 진행
+
+---
+
+## 추가 기능 구현 가이드
+
+### 5일차: 제외 음식 기능 구현
+
+**구현 목표:**
+- 사용자가 원하지 않는 음식을 제외 목록에 추가
+- 메뉴 추천 시 제외된 음식은 자동으로 필터링
+- localStorage로 제외 목록 영구 저장
+
+**핵심 로직 힌트:**
+
+```javascript
+// excludeSlice.js 핵심 로직
+const excludeSlice = createSlice({
+  name: 'exclude',
+  initialState: {
+    excludedFoods: [] // { id, name, addedAt } 형태의 배열
+  },
+  reducers: {
+    addExcludeFood: (state, action) => {
+      // TODO: 중복 체크 후 추가
+      // TODO: localStorage 저장
+    },
+    removeExcludeFood: (state, action) => {
+      // TODO: ID로 제거
+      // TODO: localStorage 업데이트
+    }
+  }
+})
+```
+
+**메뉴 추천 로직 수정:**
+
+```javascript
+// menuSlice에서 제외 음식 필터링 적용
+const recommendMenu = (state, action) => {
+  const { excludedFoods } = action.payload
+  
+  // 1. 기본 조건에 따른 메뉴 풀 선택
+  let availableMenus = getMenusByCondition(weather, temperature)
+  
+  // 2. 제외 음식 필터링
+  const excludedNames = excludedFoods.map(item => item.name)
+  availableMenus = availableMenus.filter(menu => 
+    !excludedNames.includes(menu.name)
+  )
+  
+  // 3. 랜덤 선택
+  // ...
+}
+```
+
+### 6일차: 즐겨찾기 기능 구현
+
+**구현 목표:**
+- 추천받은 메뉴를 즐겨찾기에 추가/제거
+- 즐겨찾기 목록 관리 (보기, 삭제)
+- 즐겨찾기에서만 랜덤 추천하는 모드
+
+**핵심 로직 힌트:**
+
+```javascript
+// favoritesSlice.js 핵심 로직
+const favoritesSlice = createSlice({
+  name: 'favorites',
+  initialState: {
+    items: [] // { id, menu, addedAt } 형태의 배열
+  },
+  reducers: {
+    toggleFavorite: (state, action) => {
+      // TODO: 이미 있으면 제거, 없으면 추가
+    },
+    recommendFromFavorites: (state) => {
+      // TODO: 즐겨찾기에서 랜덤 선택
+    }
+  }
+})
+```
+
+**컴포넌트 연동:**
+
+```javascript
+// MenuRecommender.jsx에서 즐겨찾기 토글 버튼 추가
+const isFavorite = favorites.items.some(item => 
+  item.menu.name === currentMenu.name
+)
+
+<button onClick={() => dispatch(toggleFavorite(currentMenu))}>
+  {isFavorite ? '❤️ 즐겨찾기 해제' : '🤍 즐겨찾기 추가'}
+</button>
+```
 
 ---
 
@@ -457,123 +596,4 @@ git push origin feature/내-브랜치명
 ### 개발 순서 (중요!)
 
 1. **팀원 C**: Redux store 기본 설정 먼저 완료 (1일차)
-2. **팀원 A, B**: store 설정 완료 후 병렬 작업 (2-4일차)
-3. **팀원 C**: 다른 팀원들 완료 후 통합 작업 (5일차)
-
-### 커밋 메시지 규칙
-
-```bash
-feat: 새로운 기능 추가
-fix: 버그 수정
-docs: 문서 수정
-style: 코드 포매팅, 세미콜론 누락 등
-refactor: 코드 리팩토링
-test: 테스트 코드
-chore: 빌드 업무, 패키지 매니저 설정 등
-```
-
----
-
-## 자주 묻는 질문
-
-### Q1: Tailwind CSS 스타일이 적용되지 않아요.
-
-**A:** 다음을 확인하세요:
-1. `src/index.css`에 Tailwind 지시문이 있는지 확인
-2. App.jsx에서 CSS 파일을 import 했는지 확인
-3. 개발 서버 재시작: `npm run dev`
-
-### Q2: Redux 상태가 업데이트되지 않아요.
-
-**A:** 체크리스트:
-1. store.js에 해당 slice가 연결되어 있는지 확인
-2. useSelector 경로가 올바른지 확인 (`state.weather.selected`)
-3. dispatch로 액션을 올바르게 호출했는지 확인
-4. Redux DevTools로 액션 실행 여부 확인
-
-### Q3: 타입별 폴더 구조에서 import 경로가 헷갈려요.
-
-**A:** import 패턴을 정리해보세요:
-```javascript
-// selector 폴더의 컴포넌트에서
-import { action } from '../slice/sliceName'     // slice 폴더로
-import data from '../data/fileName.json'       // data 폴더로
-
-// store.js에서
-import reducer from '../features/slice/sliceName'  // features를 거쳐서
-```
-
-### Q4: 날씨와 온도 조합 로직이 복잡해요.
-
-**A:** 단계별로 차근차근 생각해보세요:
-
-**🤔 생각해볼 질문들:**
-- 아무것도 선택하지 않은 경우는 어떻게 처리할까요?
-- 날씨만 선택했을 때는? 온도만 선택했을 때는?
-- 둘 다 선택했을 때 조합 메뉴가 없다면 어떻게 할까요?
-
-**💡 힌트:**
-- `if-else` 문으로 경우의 수를 나눠보세요
-- 조합 키를 만들 때 문자열 합치기를 활용해보세요
-- fallback(대안) 로직을 생각해보세요
-
-### Q5: localStorage는 어떻게 사용하나요?
-
-**A:** 브라우저 저장소 사용 패턴을 학습해보세요:
-
-**🤔 생각해볼 질문들:**
-- 문자열만 저장할 수 있다면 객체는 어떻게 저장할까요?
-- 저장된 데이터가 없으면 어떻게 될까요?
-- 에러가 발생할 수 있는 상황들은 무엇일까요?
-
-**💡 힌트:**
-- `JSON.stringify()`와 `JSON.parse()` 검색해보세요
-- `try-catch` 문으로 안전하게 처리해보세요
-- 기본값을 설정하는 방법을 생각해보세요
-
-### Q6: 이미지는 어떻게 import 하나요?
-
-**A:** Vite에서 이미지 사용 방법을 알아보세요:
-
-**🤔 생각해볼 질문들:**
-- 정적 파일과 동적 import의 차이점은?
-- 조건에 따라 다른 이미지를 보여주려면?
-
-**💡 힌트:**
-- `import` 문으로 이미지를 가져와보세요
-- 객체나 함수를 활용해서 조건부 이미지 선택해보세요
-- Vite 공식 문서의 "Static Assets" 섹션을 찾아보세요
-
----
-
-## 개발 진행 체크리스트
-
-### 환경 설정 (이미 완료됨)
-- ✅ 리포지토리 클론
-- ✅ `npm install` (모든 패키지 자동 설치)
-- ✅ Tailwind CSS 설정 완료
-- ✅ Redux Toolkit 기본 구조 완료
-- ✅ 타입별 폴더 구조 완료
-- ✅ JSON 데이터 형식 확정
-
-### 개발 중 (매일)
-- [ ] develop 브랜치에서 최신 코드 pull
-- [ ] 작업 후 의미있는 커밋
-- [ ] Redux DevTools로 상태 변화 확인
-- [ ] 진행 상황 팀원들과 공유
-
-### 기능 완성 후
-- [ ] 자신의 slice와 컴포넌트 연동 테스트
-- [ ] 다른 팀원 slice와의 조합 테스트
-- [ ] Pull Request 생성
-- [ ] 팀원들 코드 리뷰
-- [ ] 피드백 반영 후 merge
-
-### 통합 테스트 (5일차)
-- [ ] 날씨 선택 → 배경 변화 확인
-- [ ] 온도 선택 → 상태 업데이트 확인
-- [ ] 조합 선택 → 메뉴 추천 로직 확인
-- [ ] 히스토리 저장 → localStorage 동기화 확인
-- [ ] 전체 플로우 → 사용자 시나리오 테스트
-
-**성공적인 Redux 학습 프로젝트를 만들어봅시다!** 🚀
+2. **팀원 A, B**: store 설정 완
