@@ -596,4 +596,333 @@ git push origin feature/내-브랜치명
 ### 개발 순서 (중요!)
 
 1. **팀원 C**: Redux store 기본 설정 먼저 완료 (1일차)
-2. **팀원 A, B**: store 설정 완
+2. **팀원 A, B**: store 설정 완료 후 병렬 작업 (2-4일차)
+3. **팀원 C**: 다른 팀원들 완료 후 통합 작업 (5일차)
+4. **전체 팀**: 추가 기능 구현 (5-6일차)
+
+### 커밋 메시지 규칙
+
+```bash
+feat: 새로운 기능 추가
+fix: 버그 수정
+docs: 문서 수정
+style: 코드 포매팅, 세미콜론 누락 등
+refactor: 코드 리팩토링
+test: 테스트 코드
+chore: 빌드 업무, 패키지 매니저 설정 등
+```
+
+### 추가 기능 브랜치 전략
+
+**5일차 이후 추가 기능 개발:**
+```bash
+# 제외 음식 기능
+git checkout -b feature/exclude-foods
+git push -u origin feature/exclude-foods
+
+# 즐겨찾기 기능  
+git checkout -b feature/favorites
+git push -u origin feature/favorites
+```
+
+---
+
+## 자주 묻는 질문
+
+### Q1: Tailwind CSS 스타일이 적용되지 않아요.
+
+**A:** 다음을 확인하세요:
+1. `src/index.css`에 Tailwind 지시문이 있는지 확인
+2. App.jsx에서 CSS 파일을 import 했는지 확인
+3. 개발 서버 재시작: `npm run dev`
+
+### Q2: Redux 상태가 업데이트되지 않아요.
+
+**A:** 체크리스트:
+1. store.js에 해당 slice가 연결되어 있는지 확인
+2. useSelector 경로가 올바른지 확인 (`state.weather.selected`)
+3. dispatch로 액션을 올바르게 호출했는지 확인
+4. Redux DevTools로 액션 실행 여부 확인
+
+### Q3: 타입별 폴더 구조에서 import 경로가 헷갈려요.
+
+**A:** import 패턴을 정리해보세요:
+```javascript
+// selector 폴더의 컴포넌트에서
+import { action } from '../slice/sliceName'     // slice 폴더로
+import data from '../data/fileName.json'       // data 폴더로
+
+// store.js에서
+import reducer from '../features/slice/sliceName'  // features를 거쳐서
+```
+
+### Q4: 날씨와 온도 조합 로직이 복잡해요.
+
+**A:** 단계별로 차근차근 생각해보세요:
+
+**🤔 생각해볼 질문들:**
+- 아무것도 선택하지 않은 경우는 어떻게 처리할까요?
+- 날씨만 선택했을 때는? 온도만 선택했을 때는?
+- 둘 다 선택했을 때 조합 메뉴가 없다면 어떻게 할까요?
+- 제외 음식 필터링은 어느 단계에서 적용할까요?
+
+**💡 힌트:**
+- `if-else` 문으로 경우의 수를 나눠보세요
+- 조합 키를 만들 때 문자열 합치기를 활용해보세요
+- fallback(대안) 로직을 생각해보세요
+- 제외 음식 필터링은 마지막 단계에서!
+
+### Q5: localStorage는 어떻게 사용하나요?
+
+**A:** 브라우저 저장소 사용 패턴을 학습해보세요:
+
+**🤔 생각해볼 질문들:**
+- 문자열만 저장할 수 있다면 객체는 어떻게 저장할까요?
+- 저장된 데이터가 없으면 어떻게 될까요?
+- 에러가 발생할 수 있는 상황들은 무엇일까요?
+
+**💡 힌트:**
+- `JSON.stringify()`와 `JSON.parse()` 검색해보세요
+- `try-catch` 문으로 안전하게 처리해보세요
+- 기본값을 설정하는 방법을 생각해보세요
+
+**localStorage 유틸리티 예시:**
+```javascript
+// utils/localStorage.js
+export const saveToLocalStorage = (key, data) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(data))
+  } catch (error) {
+    console.error('Failed to save to localStorage:', error)
+  }
+}
+
+export const loadFromLocalStorage = (key, defaultValue = []) => {
+  try {
+    const item = localStorage.getItem(key)
+    return item ? JSON.parse(item) : defaultValue
+  } catch (error) {
+    console.error('Failed to load from localStorage:', error)
+    return defaultValue
+  }
+}
+```
+
+### Q6: 이미지는 어떻게 import 하나요?
+
+**A:** Vite에서 이미지 사용 방법을 알아보세요:
+
+**🤔 생각해볼 질문들:**
+- 정적 파일과 동적 import의 차이점은?
+- 조건에 따라 다른 이미지를 보여주려면?
+
+**💡 힌트:**
+- `import` 문으로 이미지를 가져와보세요
+- 객체나 함수를 활용해서 조건부 이미지 선택해보세요
+- Vite 공식 문서의 "Static Assets" 섹션을 찾아보세요
+
+### Q7: 제외 음식 필터링이 작동하지 않아요.
+
+**A:** 제외 음식 로직을 체크해보세요:
+
+**🤔 확인해볼 포인트들:**
+- menuSlice에서 excludedFoods 상태를 올바르게 받아오고 있나요?
+- 메뉴 이름과 제외 음식 이름이 정확히 일치하나요?
+- 필터링 로직이 올바른 순서로 실행되고 있나요?
+
+**💡 디버깅 팁:**
+```javascript
+// MenuRecommender.jsx에서
+const excludedFoods = useSelector(state => state.exclude.excludedFoods)
+console.log('제외 음식 목록:', excludedFoods)
+
+// 메뉴 추천 전에 로그 확인
+const handleRecommend = () => {
+  console.log('추천 시 제외 음식:', excludedFoods)
+  dispatch(recommendMenu({ excludedFoods }))
+}
+```
+
+### Q8: 즐겨찾기 토글이 제대로 동작하지 않아요.
+
+**A:** 즐겨찾기 로직을 점검해보세요:
+
+**🤔 확인해볼 포인트들:**
+- 메뉴 객체의 고유성을 어떻게 판단하고 있나요?
+- 중복 체크 로직이 올바르게 작동하나요?
+- localStorage 저장/불러오기가 정상 작동하나요?
+
+**💡 힌트:**
+```javascript
+// favoritesSlice.js에서 중복 체크
+const isAlreadyFavorite = state.items.some(item => 
+  item.menu.name === action.payload.name
+)
+
+if (isAlreadyFavorite) {
+  // 제거 로직
+  state.items = state.items.filter(item => 
+    item.menu.name !== action.payload.name
+  )
+} else {
+  // 추가 로직
+  state.items.push({
+    id: Date.now().toString(),
+    menu: action.payload,
+    addedAt: Date.now()
+  })
+}
+```
+
+### Q9: 여러 slice의 상태를 한 번에 사용하는 방법은?
+
+**A:** 컴포넌트에서 여러 useSelector를 사용하세요:
+
+```javascript
+// MenuRecommender.jsx에서
+import { useSelector, useDispatch } from 'react-redux'
+
+function MenuRecommender() {
+  const selectedWeather = useSelector(state => state.weather.selected)
+  const selectedTemperature = useSelector(state => state.temperature.selected)
+  const excludedFoods = useSelector(state => state.exclude.excludedFoods)
+  const currentMenu = useSelector(state => state.menu.currentRecommendation)
+  const favorites = useSelector(state => state.favorites.items)
+  
+  const dispatch = useDispatch()
+  
+  const handleRecommend = () => {
+    dispatch(recommendMenu({
+      weather: selectedWeather,
+      temperature: selectedTemperature,
+      excludedFoods: excludedFoods
+    }))
+  }
+  
+  return (
+    // JSX
+  )
+}
+```
+
+### Q10: Redux DevTools가 보이지 않아요.
+
+**A:** Redux DevTools 설정을 확인하세요:
+
+1. **브라우저 확장 프로그램 설치**
+   - Chrome: Redux DevTools Extension 설치
+   - Firefox: Redux DevTools 설치
+
+2. **store.js 설정 확인**
+   ```javascript
+   import { configureStore } from '@reduxjs/toolkit'
+   
+   const store = configureStore({
+     reducer: {
+       // reducers
+     },
+     // Redux DevTools는 configureStore에서 자동으로 활성화됨
+   })
+   ```
+
+3. **개발자 도구에서 Redux 탭 확인**
+   - F12 → Redux 탭 클릭
+   - 액션 실행 시 상태 변화 모니터링
+
+---
+
+## 개발 진행 체크리스트
+
+### 환경 설정 (이미 완료됨)
+- ✅ 리포지토리 클론
+- ✅ `npm install` (모든 패키지 자동 설치)
+- ✅ Tailwind CSS 설정 완료
+- ✅ Redux Toolkit 기본 구조 완료
+- ✅ 타입별 폴더 구조 완료
+- ✅ JSON 데이터 형식 확정
+
+### 1-4일차: 기본 기능 개발
+- [ ] **팀원 C**: Redux store 설정 완료
+- [ ] **팀원 A**: weatherSlice + WeatherSelector 완료
+- [ ] **팀원 B**: temperatureSlice + menuSlice 완료
+- [ ] **팀원 C**: historySlice + HistoryList 완료
+- [ ] **전체**: 기본 기능 통합 테스트
+
+### 5일차: 제외 음식 기능
+- [ ] excludeSlice 작성 완료
+- [ ] ExcludeManager 컴포넌트 완료
+- [ ] menuSlice에 필터링 로직 추가
+- [ ] localStorage 연동 테스트
+- [ ] 제외 음식 기능 전체 테스트
+
+### 6일차: 즐겨찾기 기능
+- [ ] favoritesSlice 작성 완료
+- [ ] FavoritesList 컴포넌트 완료
+- [ ] 메뉴 추천 결과에 즐겨찾기 토글 버튼 추가
+- [ ] 즐겨찾기에서 랜덤 추천 기능
+- [ ] localStorage 연동 테스트
+
+### 7일차: 최종 완성
+- [ ] 전체 기능 통합 테스트
+- [ ] UI/UX 개선 및 스타일링 완성
+- [ ] 버그 수정 및 성능 최적화
+- [ ] README 및 문서 최종 업데이트
+
+### 개발 중 (매일)
+- [ ] develop 브랜치에서 최신 코드 pull
+- [ ] 작업 후 의미있는 커밋
+- [ ] Redux DevTools로 상태 변화 확인
+- [ ] 진행 상황 팀원들과 공유
+
+### 기능 완성 후
+- [ ] 자신의 slice와 컴포넌트 연동 테스트
+- [ ] 다른 팀원 slice와의 조합 테스트
+- [ ] Pull Request 생성
+- [ ] 팀원들 코드 리뷰
+- [ ] 피드백 반영 후 merge
+
+### 통합 테스트 (5일차)
+- [ ] 날씨 선택 → 배경 변화 확인
+- [ ] 온도 선택 → 상태 업데이트 확인
+- [ ] 조합 선택 → 메뉴 추천 로직 확인
+- [ ] 히스토리 저장 → localStorage 동기화 확인
+- [ ] 제외 음식 → 필터링 로직 확인
+- [ ] 즐겨찾기 → 토글 및 추천 기능 확인
+- [ ] 전체 플로우 → 사용자 시나리오 테스트
+
+---
+
+## 🎯 최종 목표 달성 지표
+
+### **기술적 성과**
+- **Redux 패턴 완전 습득**: 6개 slice를 통한 다양한 상태 관리 경험
+- **실전 협업 능력**: Git Flow를 통한 팀 개발 프로세스 완성
+- **사용자 중심 사고**: localStorage를 활용한 개인화 기능 구현
+
+### **포트폴리오 완성도**
+- **기본 기능**: 날씨/온도별 메뉴 추천 시스템
+- **고급 기능**: 제외 음식 관리, 즐겨찾기 시스템
+- **기술적 깊이**: Redux + localStorage 동기화 패턴
+
+### **학습 검증 방법**
+1. **Redux DevTools**로 모든 액션과 상태 변화 추적 가능
+2. **코드 리뷰**를 통한 팀원 간 지식 공유
+3. **사용자 시나리오** 테스트로 실제 앱 수준 완성도 확인
+
+**성공적인 Redux 학습 프로젝트를 만들어봅시다!** 🚀
+
+---
+
+## 📚 추가 학습 자료
+
+### Redux 공식 문서
+- [[Redux Toolkit 공식 가이드](https://redux-toolkit.js.org/)](https://redux-toolkit.js.org/)
+- [[Redux 패턴과 모범 사례](https://redux.js.org/style-guide/style-guide)](https://redux.js.org/style-guide/style-guide)
+
+### 참고할 만한 패턴들
+- **Local State vs Global State**: 언제 Redux를 사용해야 할까?
+- **Slice 설계 원칙**: 하나의 slice는 하나의 관심사만
+- **비동기 처리**: createAsyncThunk vs 컴포넌트에서 처리
+- **성능 최적화**: useSelector 최적화, React.memo 활용
+
+**이 프로젝트를 통해 Redux의 모든 것을 경험해보세요!** ✨
