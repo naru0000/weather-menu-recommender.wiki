@@ -58,20 +58,16 @@ weather-menu-recommender/
 │   ├── features/                  # 기능별 폴더 (기본 틀 완성)
 │   │   ├── weather/               # 팀원 A 담당
 │   │   │   ├── weatherSlice.js    # 기본 틀만 있음
-│   │   │   ├── WeatherSelector.jsx # 기본 틀만 있음
-│   │   │   └── index.js
+│   │   │   └── WeatherSelector.jsx # 기본 틀만 있음
 │   │   ├── temperature/           # 팀원 B 담당
 │   │   │   ├── temperatureSlice.js # 기본 틀만 있음
-│   │   │   ├── TemperatureSelector.jsx # 기본 틀만 있음
-│   │   │   └── index.js
+│   │   │   └── TemperatureSelector.jsx # 기본 틀만 있음
 │   │   ├── menu/                  # 팀원 B 담당
 │   │   │   ├── menuSlice.js       # 기본 틀만 있음
-│   │   │   ├── MenuRecommender.jsx # 기본 틀만 있음
-│   │   │   └── index.js
+│   │   │   └── MenuRecommender.jsx # 기본 틀만 있음
 │   │   └── history/               # 팀원 C 담당
 │   │       ├── historySlice.js    # 기본 틀만 있음
-│   │       ├── HistoryList.jsx    # 기본 틀만 있음
-│   │       └── index.js
+│   │       └── HistoryList.jsx    # 기본 틀만 있음
 │   └── utils/                     # 팀원 C가 생성할 예정
 │       └── localStorage.js        # localStorage 헬퍼
 ├── public/                        # 정적 파일들
