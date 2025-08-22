@@ -686,27 +686,6 @@ import reducer from '../features/slice/sliceName'  // features를 거쳐서
 - `try-catch` 문으로 안전하게 처리해보세요
 - 기본값을 설정하는 방법을 생각해보세요
 
-**localStorage 유틸리티 예시:**
-```javascript
-// utils/localStorage.js
-export const saveToLocalStorage = (key, data) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(data))
-  } catch (error) {
-    console.error('Failed to save to localStorage:', error)
-  }
-}
-
-export const loadFromLocalStorage = (key, defaultValue = []) => {
-  try {
-    const item = localStorage.getItem(key)
-    return item ? JSON.parse(item) : defaultValue
-  } catch (error) {
-    console.error('Failed to load from localStorage:', error)
-    return defaultValue
-  }
-}
-```
 
 ### Q6: 이미지는 어떻게 import 하나요?
 
