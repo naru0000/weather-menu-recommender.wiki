@@ -19,7 +19,7 @@
 git clone https://github.com/naru0000/weather-menu-recommender.git
 cd weather-menu-recommender
 
-# 2. 의존성 설치
+# 2. 의존성 설치 (Tailwind CSS, Redux Toolkit 등 모든 패키지 자동 설치)
 npm install
 
 # 3. 개발 서버 실행
@@ -45,46 +45,49 @@ git pull origin develop
 
 ## 프로젝트 구조 이해하기
 
-### 현재 프로젝트 구조
+### 현재 완성된 구조
 
 ```
 weather-menu-recommender/
 ├── src/
-│   ├── App.jsx                    # 메인 애플리케이션 컴포넌트
+│   ├── App.jsx                    # 메인 애플리케이션 (시안 기반 HTML 구조 완성)
 │   ├── main.jsx                   # 애플리케이션 진입점
-│   ├── index.css                  # Tailwind CSS 설정
-│   └── app/
-│       └── store.js               # Redux store 설정 (기본 구조만 있음)
+│   ├── index.css                  # Tailwind CSS 설정 완료
+│   ├── app/
+│   │   └── store.js               # Redux store 기본 구조
+│   ├── features/                  # 기능별 폴더 (기본 틀 완성)
+│   │   ├── weather/               # 팀원 A 담당
+│   │   │   ├── weatherSlice.js    # 기본 틀만 있음
+│   │   │   ├── WeatherSelector.jsx # 기본 틀만 있음
+│   │   │   └── index.js
+│   │   ├── temperature/           # 팀원 B 담당
+│   │   │   ├── temperatureSlice.js # 기본 틀만 있음
+│   │   │   ├── TemperatureSelector.jsx # 기본 틀만 있음
+│   │   │   └── index.js
+│   │   ├── menu/                  # 팀원 B 담당
+│   │   │   ├── menuSlice.js       # 기본 틀만 있음
+│   │   │   ├── MenuRecommender.jsx # 기본 틀만 있음
+│   │   │   └── index.js
+│   │   └── history/               # 팀원 C 담당
+│   │       ├── historySlice.js    # 기본 틀만 있음
+│   │       ├── HistoryList.jsx    # 기본 틀만 있음
+│   │       └── index.js
+│   └── utils/                     # 팀원 C가 생성할 예정
+│       └── localStorage.js        # localStorage 헬퍼
 ├── public/                        # 정적 파일들
-├── package.json                   # 프로젝트 설정 및 의존성
-└── README.md                      # 프로젝트 설명서
+├── postcss.config.js              # PostCSS 설정 (Tailwind 포함)
+├── tailwind.config.js             # Tailwind 설정 (프로젝트 색상 테마 포함)
+├── package.json                   # 모든 의존성 설치 완료
+└── README.md
 ```
 
-### 작업 후 완성될 구조
-
-```
-src/
-├── app/
-│   └── store.js                   # Redux store 설정
-├── features/                      # 기능별 폴더 (팀원들이 생성)
-│   ├── weather/                   # 날씨 관련 기능
-│   │   ├── weatherSlice.js        # 날씨 상태 관리
-│   │   ├── WeatherSelector.jsx    # 날씨 선택 컴포넌트
-│   │   └── index.js               # export 모음
-│   ├── menu/                      # 메뉴 관련 기능
-│   │   ├── menuSlice.js           # 메뉴 상태 관리
-│   │   ├── MenuRecommender.jsx    # 메뉴 추천 컴포넌트
-│   │   ├── menuData.js            # 메뉴 데이터
-│   │   └── index.js
-│   └── history/                   # 히스토리 관련 기능
-│       ├── historySlice.js        # 히스토리 상태 관리
-│       ├── HistoryList.jsx        # 히스토리 목록 컴포넌트
-│       └── index.js
-├── utils/                         # 유틸리티 함수들
-│   └── localStorage.js            # localStorage 헬퍼
-├── App.jsx
-└── main.jsx
-```
+### 개발 환경 완료 사항
+- ✅ Vite + React 18 설정
+- ✅ Redux Toolkit 설치 및 기본 구조
+- ✅ Tailwind CSS 3.x 안정버전 설정
+- ✅ ESLint, Prettier 개발 도구 구성
+- ✅ VS Code 설정 (탭 크기 4, 자동 포맷팅)
+- ✅ 시안 이미지 기반 HTML 구조 완성
 
 ---
 
@@ -92,45 +95,39 @@ src/
 
 ### Redux가 무엇인가요?
 
-Redux는 **전역 상태 관리** 라이브러리입니다. 쉽게 말해서 여러 컴포넌트가 공유해야 하는 데이터를 한 곳에서 관리하는 도구입니다.
+Redux는 **전역 상태 관리** 라이브러리입니다. 여러 컴포넌트가 공유해야 하는 데이터를 한 곳에서 관리합니다.
 
-**예시:** 날씨 선택 버튼에서 선택한 값을 메뉴 추천 컴포넌트에서도 사용해야 할 때
+**이 프로젝트에서의 예시:**
+- 날씨 선택 버튼에서 선택한 값 → 메뉴 추천 컴포넌트에서 사용
+- 온도 선택 버튼에서 선택한 값 → 메뉴 추천 로직에서 조합 사용
+- 추천받은 메뉴 → 히스토리에 저장
 
-### Redux Toolkit 핵심 개념
-
-#### 1. Slice (슬라이스)
-- 하나의 기능에 대한 상태와 액션을 모아놓은 것
-- 예: `weatherSlice`는 날씨 관련 모든 것을 담당
-
-#### 2. 기본 구조 이해하기
+### 기본 구조 이해하기
 
 ```javascript
-// weatherSlice.js 예시
+// 예시: weatherSlice.js
 import { createSlice } from '@reduxjs/toolkit'
 
 const weatherSlice = createSlice({
-  name: 'weather',                    // 이 slice의 이름
-  initialState: {                     // 초기 상태
-    selectedWeather: null             // 선택된 날씨 (null, 'cold', 'hot', 'rain')
+  name: 'weather',                    
+  initialState: {                     
+    selected: null                    // null, 'blur', 'sun', 'rain'
   },
-  reducers: {                         // 상태를 변경하는 함수들
+  reducers: {                         
     setWeather: (state, action) => {
-      state.selectedWeather = action.payload
+      state.selected = action.payload
     },
     clearWeather: (state) => {
-      state.selectedWeather = null
+      state.selected = null
     }
   }
 })
 
-// 액션들을 export (다른 곳에서 사용하기 위해)
 export const { setWeather, clearWeather } = weatherSlice.actions
-
-// reducer를 export (store에 연결하기 위해)
 export default weatherSlice.reducer
 ```
 
-#### 3. 컴포넌트에서 Redux 사용하기
+### 컴포넌트에서 Redux 사용하기
 
 ```javascript
 // WeatherSelector.jsx 예시
@@ -138,29 +135,24 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setWeather } from './weatherSlice'
 
 function WeatherSelector() {
-  // 상태 읽기
-  const selectedWeather = useSelector(state => state.weather.selectedWeather)
-  
-  // 액션 실행을 위한 dispatch
+  const selectedWeather = useSelector(state => state.weather.selected)
   const dispatch = useDispatch()
 
   const handleWeatherClick = (weather) => {
-    dispatch(setWeather(weather))  // 상태 변경
+    dispatch(setWeather(weather))
   }
 
   return (
-    <div>
-      <button onClick={() => handleWeatherClick('cold')}>
-        추운 날
+    <div className="flex justify-center space-x-4">
+      <button 
+        onClick={() => handleWeatherClick('blur')}
+        className={`px-4 py-2 rounded-full ${
+          selectedWeather === 'blur' ? 'bg-gray-500' : 'bg-gray-300'
+        }`}
+      >
+        흐린날
       </button>
-      <button onClick={() => handleWeatherClick('hot')}>
-        더운 날
-      </button>
-      <button onClick={() => handleWeatherClick('rain')}>
-        비오는 날
-      </button>
-      
-      <p>선택된 날씨: {selectedWeather}</p>
+      {/* 다른 버튼들... */}
     </div>
   )
 }
@@ -170,132 +162,113 @@ function WeatherSelector() {
 
 ## 팀원별 작업 가이드
 
-### 팀원 A: Redux 환경 설정
+### 팀원 A: 날씨 선택 기능
 
-**담당 브랜치:** `feature/redux-setup`
+**담당 브랜치:** `feature/weather-setup`
 
-**주요 작업:**
-1. Redux store 설정 완성
-2. 각 slice를 store에 연결
-3. 팀원들을 위한 Redux 사용 예제 작성
-
-**작업 순서:**
-
-```bash
-# 1. feature 브랜치 생성
-git checkout develop
-git checkout -b feature/redux-setup
-git push -u origin feature/redux-setup
-```
-
-**src/app/store.js 수정:**
-```javascript
-import { configureStore } from '@reduxjs/toolkit'
-
-// 나중에 팀원들이 만든 slice들을 여기에 import
-// import weatherReducer from '../features/weather/weatherSlice'
-// import menuReducer from '../features/menu/menuSlice'
-// import historyReducer from '../features/history/historySlice'
-
-export const store = configureStore({
-  reducer: {
-    // 팀원들이 slice를 완성하면 주석을 해제하고 추가
-    // weather: weatherReducer,
-    // menu: menuReducer,
-    // history: historyReducer,
-  },
-})
-```
-
-**예제 slice 작성 (참고용):**
-```javascript
-// src/features/example/exampleSlice.js
-import { createSlice } from '@reduxjs/toolkit'
-
-const exampleSlice = createSlice({
-  name: 'example',
-  initialState: {
-    value: 0
-  },
-  reducers: {
-    increment: (state) => {
-      state.value += 1
-    },
-    decrement: (state) => {
-      state.value -= 1
-    }
-  }
-})
-
-export const { increment, decrement } = exampleSlice.actions
-export default exampleSlice.reducer
-```
-
-### 팀원 B: 날씨 & 메뉴 기능
-
-**담당 브랜치:** `feature/weather-menu`
-
-**주요 작업:**
-1. 날씨 선택 기능 구현
-2. 메뉴 추천 기능 구현
-3. 날씨별 메뉴 데이터 관리
+**담당 기능:**
+- weatherSlice 완성
+- WeatherSelector 컴포넌트 완성
+- 날씨별 배경 변경 로직
 
 **작업 순서:**
 
 ```bash
 # 1. feature 브랜치 생성
 git checkout develop
-git checkout -b feature/weather-menu
-git push -u origin feature/weather-menu
+git checkout -b feature/weather-setup
+git push -u origin feature/weather-setup
 ```
 
-**폴더 구조 생성:**
-```bash
-mkdir -p src/features/weather
-mkdir -p src/features/menu
-```
+**주요 작업:**
 
-**작업 목표:**
-1. 날씨별 메뉴 데이터 구성
-2. 날씨 선택 상태 관리하는 weatherSlice 작성
-3. 메뉴 추천 로직을 담당하는 menuSlice 작성
+1. **weatherSlice 완성** (`src/features/weather/weatherSlice.js`)
+   - initialState에 필요한 속성들 정의 (선택된 날씨를 저장할 곳)
+   - 날씨 값: null(초기값), 'blur'(흐린날), 'sun'(햇빛쨍쨍), 'rain'(비오는날)
+   - 필요한 액션들: 날씨 선택, 선택 초기화
+   - 다른 slice 파일들 참고해서 패턴 학습
 
-**1단계: 날씨별 메뉴 데이터 작성**
-- `src/features/menu/menuData.js` 파일 생성
-- 추운 날, 더운 날, 비오는 날에 어울리는 메뉴들을 배열로 정리
-- 각 날씨별로 5-7개 정도의 메뉴 포함
-- export를 사용해서 다른 파일에서 사용할 수 있도록 설정
+2. **WeatherSelector 컴포넌트 완성**
+   - 3개 버튼 UI 구현 (App.jsx의 기존 구조 참고)
+   - useSelector로 Redux 상태 읽기
+   - useDispatch로 액션 실행
+   - 선택된 버튼과 선택되지 않은 버튼 스타일 구분
+   - Tailwind CSS 클래스 활용
 
-**2단계: weatherSlice 작성**
-- `src/features/weather/weatherSlice.js` 파일 생성
-- createSlice를 사용해서 slice 생성
-- 초기 상태: 선택된 날씨가 없는 상태 (null)
-- 필요한 액션들:
-  - 날씨를 선택하는 액션
-  - 날씨 선택을 초기화하는 액션
+3. **날씨별 배경 변경 로직**
+   - App.jsx에서 useSelector로 현재 선택된 날씨 가져오기
+   - 날씨별로 다른 배경 스타일 적용 (조건부 클래스명)
+   - tailwind.config.js에 정의된 날씨 색상 활용
 
-**3단계: menuSlice 작성**
-- `src/features/menu/menuSlice.js` 파일 생성
-- menuData를 import해서 사용
-- 초기 상태: 추천된 메뉴가 없는 상태
-- 필요한 액션들:
-  - 날씨에 따라 랜덤으로 메뉴를 추천하는 액션
-  - 추천 결과를 초기화하는 액션
-- 랜덤 선택 로직: Math.random()을 활용
+**학습 포인트:**
+- createSlice의 구조와 사용법
+- useSelector와 useDispatch 사용법
+- Redux DevTools로 상태 변화 확인하기
 
 **참고사항:**
-- Redux Toolkit의 createSlice 문법 확인
-- 각 slice는 name, initialState, reducers 속성 필요
-- 액션과 리듀서를 export 하는 것 잊지 말기
+- 기존 App.jsx에 이미 HTML 구조가 완성되어 있습니다
+- Tailwind CSS가 이미 설정되어 있어 바로 사용 가능합니다
 
-### 팀원 C: 히스토리 & UI
+### 팀원 B: 온도 선택 + 메뉴 추천 기능
+
+**담당 브랜치:** `feature/temperature-menu`
+
+**담당 기능:**
+- temperatureSlice, menuSlice 완성
+- TemperatureSelector, MenuRecommender 컴포넌트 완성
+- 날씨+온도 조합별 메뉴 데이터와 추천 로직
+
+**작업 순서:**
+
+```bash
+# 1. feature 브랜치 생성
+git checkout develop
+git checkout -b feature/temperature-menu
+git push -u origin feature/temperature-menu
+```
+
+**주요 작업:**
+
+1. **메뉴 데이터 구성** (`src/features/menu/menuData.js` 새로 생성)
+   - 날씨+온도 조합별 메뉴 데이터 객체 생성
+   - 구조: 날씨(blur/sun/rain) → 온도(cold/hot) → 메뉴 배열
+   - 각 메뉴 객체에 food와 image 속성 포함
+   - export를 사용해서 다른 파일에서 import 가능하게 설정
+
+2. **temperatureSlice 완성**
+   - 기본 틀 파일의 TODO 부분 완성
+   - 온도 선택 상태 관리 (null, 'cold', 'hot')
+   - 필요한 액션들 정의
+   - weatherSlice 구조 참고해서 비슷하게 작성
+
+3. **menuSlice 완성**
+   - 현재 추천된 메뉴 정보 저장
+   - 추천 액션: 날씨+온도 조합을 받아서 해당하는 메뉴에서 랜덤 선택
+   - 특별한 경우 처리:
+     - 아무것도 선택하지 않은 경우: 전체 메뉴에서 랜덤
+     - 날씨만 선택: 해당 날씨의 모든 온도 메뉴에서 랜덤
+     - 온도만 선택: 모든 날씨의 해당 온도 메뉴에서 랜덤
+   - Math.random() 활용한 랜덤 로직 구현
+
+4. **컴포넌트 완성**
+   - TemperatureSelector: 추운날/더운날 선택 버튼
+   - MenuRecommender: 추천 버튼과 결과 표시
+   - useSelector로 다른 slice 상태도 읽어오기 (날씨 상태 등)
+   - Redux 액션 실행하는 이벤트 핸들러 작성
+
+**학습 포인트:**
+- 여러 slice 간의 데이터 연동 방법
+- 복잡한 조건부 로직 구현
+- 랜덤 선택 알고리즘
+
+### 팀원 C: 히스토리 관리 + 통합
 
 **담당 브랜치:** `feature/history-ui`
 
-**주요 작업:**
-1. 추천 히스토리 관리 기능
-2. localStorage 연동
-3. 모든 UI 컴포넌트 작성
+**담당 기능:**
+- historySlice 완성 및 Redux store 설정
+- HistoryList 컴포넌트, localStorage 연동
+- 전체 App.jsx 통합 및 스타일링
 
 **작업 순서:**
 
@@ -306,48 +279,50 @@ git checkout -b feature/history-ui
 git push -u origin feature/history-ui
 ```
 
-**폴더 구조 생성:**
-```bash
-mkdir -p src/features/history
-mkdir -p src/utils
-```
+**주요 작업:**
 
-**작업 목표:**
-1. localStorage 연동 기능 구현
-2. 추천 히스토리를 관리하는 historySlice 작성
-3. 모든 UI 컴포넌트 작성
+1. **Redux store 설정 완성** (`src/app/store.js`)
+   - 현재 빈 reducer 객체에 모든 slice들 연결
+   - 다른 팀원들이 작성한 slice 파일들을 import
+   - configureStore의 reducer 속성에 각 slice 추가
+   - 적절한 키 이름 사용 (weather, temperature, menu, history)
 
-**1단계: localStorage 유틸리티 작성**
-- `src/utils/localStorage.js` 파일 생성
-- localStorage에서 데이터를 불러오는 함수 작성
-- localStorage에 데이터를 저장하는 함수 작성
-- try-catch를 사용해서 에러 처리 포함
-- 저장할 키 이름: 'weather-menu-history'
+2. **localStorage 유틸리티** (`src/utils/localStorage.js` 새로 생성)
+   - localStorage에서 데이터 읽어오는 함수
+   - localStorage에 데이터 저장하는 함수
+   - JSON 변환 처리 (stringify/parse)
+   - 에러 처리 (try-catch 사용)
+   - 키 이름 정의: 'weather-menu-history'
 
-**2단계: historySlice 작성**
-- `src/features/history/historySlice.js` 파일 생성
-- localStorage 유틸리티 함수들을 import해서 사용
-- 초기 상태: localStorage에서 불러온 추천 기록 배열
-- 필요한 액션들:
-  - 새로운 추천 기록 추가 (최신 항목이 맨 앞에 오도록)
-  - 특정 기록 삭제 (배열 인덱스 사용)
-  - 전체 기록 삭제
-- 각 액션마다 localStorage에도 저장하는 로직 포함
+3. **historySlice 완성**
+   - 기본 틀 파일의 TODO 부분 완성
+   - localStorage에서 초기 데이터 로드하는 initialState
+   - 필요한 액션들: 기록 추가, 개별 삭제, 전체 삭제
+   - 각 액션 실행 시 localStorage에도 동시 저장
+   - 추천 기록 데이터 구조 설계 (메뉴명, 추천시간, 조건 등)
 
-**3단계: UI 컴포넌트 작성**
-- 각 기능별로 컴포넌트 파일 생성
-- useSelector와 useDispatch를 사용해서 Redux와 연결
-- Tailwind CSS를 사용해서 스타일링
-- 컴포넌트들:
-  - 날씨 선택 버튼들
-  - 메뉴 추천 버튼
-  - 추천 결과 표시
-  - 히스토리 목록과 삭제 버튼들
+4. **HistoryList 컴포넌트 완성**
+   - Redux 상태에서 히스토리 데이터 읽어오기
+   - 기록 목록을 화면에 표시
+   - 각 기록마다 삭제 버튼 구현
+   - 전체 삭제 버튼 구현
+   - useDispatch로 삭제 액션 실행
 
-**참고사항:**
-- localStorage는 문자열만 저장 가능 (JSON.stringify/parse 사용)
-- useSelector로 상태 읽기, useDispatch로 액션 실행
-- 컴포넌트는 기능별로 분리해서 작성
+5. **App.jsx 통합 작업**
+   - main.jsx에 Redux Provider 설정 추가
+   - 기존 HTML 구조를 실제 컴포넌트로 교체
+   - 각 컴포넌트들의 import 경로 설정
+   - 전체 레이아웃 및 반응형 디자인 완성
+   - 메뉴 추천 완료 시 히스토리에 자동 추가되도록 연동
+
+**학습 포인트:**
+- Redux store의 전체 구조 이해
+- localStorage와 Redux 상태 동기화
+- 여러 컴포넌트를 하나의 앱으로 통합하는 방법
+
+**중요한 순서:**
+1. 먼저 store 설정을 완료해야 다른 팀원들이 Redux 테스트 가능
+2. 다른 팀원들의 작업 완료 후 통합 작업 진행
 
 ---
 
@@ -357,162 +332,104 @@ mkdir -p src/utils
 
 **1. 작업 시작 전 (매번 필수)**
 ```bash
-# develop 브랜치로 이동
 git checkout develop
-
-# 최신 변경사항 받기
 git pull origin develop
-
-# 내 feature 브랜치로 이동
 git checkout feature/내-브랜치명
-
-# develop의 최신 내용을 내 브랜치에 적용
-git merge develop
+git merge develop  # 충돌 발생시 해결 필요
 ```
 
 **2. 작업 중 커밋**
 ```bash
-# 변경된 파일 확인
 git status
-
-# 변경사항 스테이징
 git add .
-
-# 의미있는 메시지로 커밋
-git commit -m "feat: 날씨 선택 컴포넌트 기본 구조 추가"
-
-# 원격 브랜치에 푸시
+git commit -m "feat: 날씨 선택 컴포넌트 Redux 연동 완료"
 git push origin feature/내-브랜치명
 ```
 
 **3. Pull Request 생성**
-1. GitHub 웹사이트 접속
-2. **Pull requests** → **New pull request**
-3. **base**: `develop` ← **compare**: `feature/내-브랜치명`
-4. 제목: `[DAY-N] 기능명 구현`
-5. 설명에 완성된 기능과 확인사항 작성
+- **base**: `develop` ← **compare**: `feature/내-브랜치명`
+- 제목: `[DAY-N] 기능명 구현`
+- 완성된 기능과 테스트 방법 설명
 
-### 커밋 메시지 규칙
+### 개발 순서 (중요!)
 
-```bash
-# 새 기능 추가
-git commit -m "feat: 날씨 선택 버튼 컴포넌트 추가"
-
-# 버그 수정
-git commit -m "fix: 메뉴 추천 랜덤 로직 오류 수정"
-
-# 스타일 변경
-git commit -m "style: 날씨 버튼 hover 효과 추가"
-
-# 리팩토링
-git commit -m "refactor: weatherSlice 액션명 변경"
-
-# 설정 변경
-git commit -m "config: Redux store에 새 slice 연결"
-```
+1. **팀원 C**: Redux store 기본 설정 먼저 완료
+2. **팀원 A, B**: store 설정 완료 후 병렬 작업
+3. **팀원 C**: 다른 팀원들 완료 후 통합 작업
 
 ---
 
 ## 자주 묻는 질문
 
-### Q1: Redux가 너무 어려워요. 더 쉬운 방법은 없나요?
+### Q1: Tailwind CSS 스타일이 적용되지 않아요.
 
-**A:** Redux는 처음에는 복잡해 보이지만 패턴을 이해하면 단순합니다. 다음 순서로 학습하세요:
+**A:** 다음을 확인하세요:
+1. `src/index.css`에 Tailwind 지시문이 있는지 확인:
+   ```css
+   @tailwind base;
+   @tailwind components;
+   @tailwind utilities;
+   ```
+2. App.jsx에서 `import './index.css'` 했는지 확인
+3. 개발 서버 재시작: `npm run dev`
 
-1. **useState 복습**: 컴포넌트 내부 상태 관리
-2. **props 전달 문제 이해**: 여러 컴포넌트가 같은 데이터를 공유할 때의 어려움
-3. **Redux의 필요성**: 전역 상태 관리의 장점
-4. **작은 예제부터**: 팀원 A가 만든 예제부터 시작
+### Q2: Redux 상태가 업데이트되지 않아요.
 
-### Q2: 에러가 발생했을 때 어떻게 해야 하나요?
+**A:** 체크리스트:
+1. store.js에 해당 slice가 연결되어 있는지 확인
+2. useSelector 경로 확인: `state.weather.selected` (올바른 경로)
+3. dispatch로 액션 호출: `dispatch(setWeather('blur'))`
+4. Redux DevTools로 액션 실행 여부 확인
 
-**A:** 다음 순서로 확인하세요:
+### Q3: 다른 팀원 코드와 충돌이 발생하면?
 
-1. **콘솔 에러 메시지 확인**: 브라우저 개발자 도구 → Console 탭
-2. **import/export 확인**: 파일 경로와 함수명이 정확한지 확인
-3. **Redux DevTools 확인**: 크롬 확장프로그램 설치 후 상태 변화 확인
-4. **팀원들에게 도움 요청**: 카카오톡이나 GitHub Issues 활용
-
-### Q3: 다른 팀원의 코드와 충돌이 발생하면?
-
-**A:** 충돌 해결 방법:
-
+**A:** 
 ```bash
-# 1. 충돌 파일 확인
-git status
-
-# 2. VS Code에서 충돌 파일 열기
-# 충돌 부분에 <<<<<<< ======= >>>>>>> 표시가 나타남
-
-# 3. 충돌 부분을 수동으로 수정
-# 4. 수정 후 다시 커밋
+git status  # 충돌 파일 확인
+# VS Code에서 충돌 부분 수정 (<<<<<<< ======= >>>>>>> 표시)
 git add .
 git commit -m "resolve: develop 브랜치 충돌 해결"
 ```
 
-### Q4: 컴포넌트에서 Redux 상태가 업데이트되지 않아요.
+### Q4: 메뉴 데이터 구조를 어떻게 사용하나요?
 
-**A:** 체크리스트:
+**A:** 팀원 B가 제안한 구조를 사용하세요:
+```javascript
+// 날씨+온도 조합으로 접근
+const menus = menuData[weather][temperature]; // 예: menuData['blur']['cold']
 
-1. **useSelector가 올바른 경로를 참조하는지 확인**
-   ```javascript
-   // 올바른 예
-   const weather = useSelector(state => state.weather.selectedWeather)
-   
-   // 잘못된 예
-   const weather = useSelector(state => state.selectedWeather)
-   ```
-
-2. **dispatch가 올바르게 호출되는지 확인**
-   ```javascript
-   const dispatch = useDispatch()
-   dispatch(setWeather('cold'))  // 액션 함수 호출 확인
-   ```
-
-3. **store에 slice가 연결되어 있는지 확인** (팀원 A가 담당)
+// 전체 메뉴 접근 (아무것도 선택하지 않은 경우)
+const allMenus = Object.values(menuData)
+  .flatMap(weatherData => Object.values(weatherData))
+  .flat();
+```
 
 ### Q5: localStorage 데이터가 저장되지 않아요.
 
-**A:** 확인사항:
-
-1. **브라우저의 localStorage 지원 확인**: 개발자 도구 → Application → Local Storage
-2. **데이터 형태 확인**: 객체는 JSON.stringify로 변환 후 저장
-3. **에러 발생 여부**: try-catch 블록에서 에러 메시지 확인
-
-### Q6: 팀원들과 진행 상황을 어떻게 공유하나요?
-
-**A:** 소통 방법:
-
-1. **일일 진행 상황**: 디스코드에 간단히 공유
-   ```
-   [Day-2 진행상황]
-   - weatherSlice 기본 구조 완성
-   - 내일: 날씨 선택 컴포넌트 작업 예정
-   - 이슈: Redux 연결 부분에서 에러 발생 중
-   ```
-
-2. **기술적 질문**: GitHub Issues 활용
-3. **코드 리뷰**: Pull Request 댓글 활용
+**A:** 
+1. 브라우저 개발자 도구 → Application → Local Storage 확인
+2. JSON.stringify/parse 사용 여부 확인
+3. try-catch로 에러 처리 확인
 
 ---
 
 ## 개발 진행 체크리스트
 
-### 개발 시작 전
-- [ ] 리포지토리 클론 완료
-- [ ] `npm install` 실행 완료
-- [ ] `npm run dev` 정상 실행 확인
-- [ ] 자신의 feature 브랜치 생성 완료
+### 환경 설정 (이미 완료됨)
+- ✅ 리포지토리 클론
+- ✅ `npm install` (모든 패키지 자동 설치)
+- ✅ Tailwind CSS 설정 완료
+- ✅ Redux Toolkit 기본 구조 완료
+- ✅ 기본 HTML 구조 완료
 
 ### 개발 중 (매일)
 - [ ] develop 브랜치에서 최신 코드 pull
-- [ ] 작업 후 의미있는 커밋 메시지로 커밋
-- [ ] 원격 브랜치에 push
+- [ ] 작업 후 의미있는 커밋
 - [ ] 진행 상황 팀원들과 공유
 
 ### 기능 완성 후
 - [ ] Pull Request 생성
-- [ ] 팀원들에게 코드 리뷰 요청
+- [ ] 팀원들 코드 리뷰
 - [ ] 피드백 반영 후 merge
 
-**파이팅! 함께 좋은 프로젝트 만들어봅시다! 🚀**
+**성공적인 Redux 학습 프로젝트를 만들어봅시다!**
