@@ -50,7 +50,7 @@ git pull origin develop
 ```
 weather-menu-recommender/
 ├── src/
-│   ├── App.jsx                    # 메인 애플리케이션 (시안 기반 HTML 구조 완성)
+│   ├── App.jsx                    # 메인 애플리케이션
 │   ├── main.jsx                   # 애플리케이션 진입점
 │   ├── index.css                  # Tailwind CSS 설정 완료
 │   ├── app/
@@ -64,6 +64,7 @@ weather-menu-recommender/
 │   │   │   └── TemperatureSelector.jsx # 기본 틀만 있음
 │   │   ├── menu/                  # 팀원 B 담당
 │   │   │   ├── menuSlice.js       # 기본 틀만 있음
+│   │   │   ├── menuData.js        # 메뉴 데이터 (새로 생성)
 │   │   │   └── MenuRecommender.jsx # 기본 틀만 있음
 │   │   └── history/               # 팀원 C 담당
 │   │       ├── historySlice.js    # 기본 틀만 있음
@@ -76,6 +77,20 @@ weather-menu-recommender/
 ├── package.json                   # 모든 의존성 설치 완료
 └── README.md
 ```
+
+### 📁 파일 import 방식 가이드
+
+프로젝트에서는 **간단하고 명확한 import 방식**을 사용합니다. 복잡한 구조 대신 직접적인 경로를 사용해서 어디서 뭘 가져오는지 쉽게 알 수 있도록 했습니다.
+
+**기본 규칙:**
+- 같은 폴더의 파일: `./파일명` 
+- 다른 폴더의 파일: `../폴더명/파일명` 또는 `./features/폴더명/파일명`
+- 헷갈릴 때는 VS Code의 자동완성 기능을 활용하세요!
+
+**팀원별 주요 import:**
+- **팀원 A**: WeatherSelector에서 `./weatherSlice` import
+- **팀원 B**: MenuRecommender에서 `./menuSlice`, `./menuData` import  
+- **팀원 C**: HistoryList에서 `./historySlice`, store.js에서 모든 slice들 import
 
 ### 개발 환경 완료 사항
 - ✅ Vite + React 18 설정
@@ -369,7 +384,14 @@ git add .
 git commit -m "resolve: develop 브랜치 충돌 해결"
 ```
 
-### Q4: localStorage는 어떻게 사용하나요?
+### Q4: 메뉴 데이터를 어떻게 구성해야 하나요?
+
+**A:** 데이터 구조를 직접 설계해보세요:
+- 날씨와 온도 조합을 어떻게 표현할지 고민해보세요
+- 각 메뉴에 어떤 정보가 필요한지 생각해보세요
+- 랜덤 선택을 위해 어떤 형태가 좋을지 고려해보세요
+
+### Q5: localStorage는 어떻게 사용하나요?
 
 **A:** 기본 패턴을 학습해보세요:
 1. 브라우저 개발자 도구에서 확인하는 방법
