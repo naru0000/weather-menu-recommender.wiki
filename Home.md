@@ -105,54 +105,49 @@ Redux는 **전역 상태 관리** 라이브러리입니다. 여러 컴포넌트�
 ### 기본 구조 이해하기
 
 ```javascript
-// 예시: weatherSlice.js
+// slice 파일의 기본 구조 (weatherSlice.js 예시)
 import { createSlice } from '@reduxjs/toolkit'
 
 const weatherSlice = createSlice({
-  name: 'weather',                    
-  initialState: {                     
-    selected: null                    // null, 'blur', 'sun', 'rain'
+  name: 'weather',        // slice 이름
+  initialState: {         // 초기 상태
+    // TODO: 여기에 필요한 상태들을 정의하세요
+    // 힌트: 선택된 날씨를 저장할 변수가 필요합니다
   },
-  reducers: {                         
-    setWeather: (state, action) => {
-      state.selected = action.payload
-    },
-    clearWeather: (state) => {
-      state.selected = null
-    }
+  reducers: {             // 상태를 변경하는 함수들
+    // TODO: 날씨를 설정하는 액션을 만드세요
+    // TODO: 날씨 선택을 초기화하는 액션을 만드세요
   }
 })
 
-export const { setWeather, clearWeather } = weatherSlice.actions
+// 액션과 리듀서를 export
+export const { /* 액션들 */ } = weatherSlice.actions
 export default weatherSlice.reducer
 ```
 
 ### 컴포넌트에서 Redux 사용하기
 
 ```javascript
-// WeatherSelector.jsx 예시
+// 컴포넌트에서 Redux 사용 패턴
 import { useSelector, useDispatch } from 'react-redux'
-import { setWeather } from './weatherSlice'
+// import { 필요한 액션들 } from './slice파일'
 
-function WeatherSelector() {
-  const selectedWeather = useSelector(state => state.weather.selected)
+function MyComponent() {
+  // 1. Redux 상태 읽어오기
+  const 상태값 = useSelector(state => /* TODO: 어떤 상태를 가져올까요? */)
+  
+  // 2. 액션을 실행할 수 있는 함수 가져오기
   const dispatch = useDispatch()
 
-  const handleWeatherClick = (weather) => {
-    dispatch(setWeather(weather))
+  // 3. 이벤트 핸들러에서 액션 실행하기
+  const handleClick = (value) => {
+    // TODO: dispatch를 사용해서 액션을 실행하세요
   }
 
   return (
-    <div className="flex justify-center space-x-4">
-      <button 
-        onClick={() => handleWeatherClick('blur')}
-        className={`px-4 py-2 rounded-full ${
-          selectedWeather === 'blur' ? 'bg-gray-500' : 'bg-gray-300'
-        }`}
-      >
-        흐린날
-      </button>
-      {/* 다른 버튼들... */}
+    <div>
+      {/* TODO: 버튼을 만들고 onClick 이벤트를 연결하세요 */}
+      {/* 힌트: 선택된 상태에 따라 다른 스타일을 적용해보세요 */}
     </div>
   )
 }
@@ -183,22 +178,22 @@ git push -u origin feature/weather-setup
 **주요 작업:**
 
 1. **weatherSlice 완성** (`src/features/weather/weatherSlice.js`)
-   - initialState에 필요한 속성들 정의 (선택된 날씨를 저장할 곳)
-   - 날씨 값: null(초기값), 'blur'(흐린날), 'sun'(햇빛쨍쨍), 'rain'(비오는날)
-   - 필요한 액션들: 날씨 선택, 선택 초기화
-   - 다른 slice 파일들 참고해서 패턴 학습
+   - **초기 상태 설계**: 선택된 날씨를 어떻게 저장할지 생각해보세요
+     - 힌트: null(초기값), 'blur'(흐린날), 'sun'(햇빛쨍쨍), 'rain'(비오는날)
+   - **필요한 액션들 정의**: 어떤 동작이 필요한지 생각해보세요
+     - 힌트: 날씨 선택하기, 선택 초기화하기
+   - **리듀서 함수 작성**: 각 액션이 상태를 어떻게 변경할지 구현하세요
 
 2. **WeatherSelector 컴포넌트 완성**
-   - 3개 버튼 UI 구현 (App.jsx의 기존 구조 참고)
-   - useSelector로 Redux 상태 읽기
-   - useDispatch로 액션 실행
-   - 선택된 버튼과 선택되지 않은 버튼 스타일 구분
-   - Tailwind CSS 클래스 활용
+   - **useSelector 사용**: Redux에서 현재 선택된 날씨 가져오기
+   - **useDispatch 사용**: 버튼 클릭 시 날씨 선택 액션 실행하기
+   - **조건부 스타일링**: 선택된 버튼과 선택되지 않은 버튼 구분하기
+   - App.jsx의 기존 HTML 구조를 참고하세요
 
 3. **날씨별 배경 변경 로직**
-   - App.jsx에서 useSelector로 현재 선택된 날씨 가져오기
-   - 날씨별로 다른 배경 스타일 적용 (조건부 클래스명)
-   - tailwind.config.js에 정의된 날씨 색상 활용
+   - App.jsx에서 날씨 상태를 읽어와서 배경색 변경
+   - tailwind.config.js에 정의된 색상 활용
+   - 조건부 클래스명 적용 방법 학습
 
 **학습 포인트:**
 - createSlice의 구조와 사용법
@@ -230,31 +225,28 @@ git push -u origin feature/temperature-menu
 **주요 작업:**
 
 1. **메뉴 데이터 구성** (`src/features/menu/menuData.js` 새로 생성)
-   - 날씨+온도 조합별 메뉴 데이터 객체 생성
-   - 구조: 날씨(blur/sun/rain) → 온도(cold/hot) → 메뉴 배열
-   - 각 메뉴 객체에 food와 image 속성 포함
-   - export를 사용해서 다른 파일에서 import 가능하게 설정
+   - **데이터 구조 설계**: 날씨+온도 조합을 어떻게 표현할지 생각해보세요
+   - **메뉴 정보**: 각 메뉴에 어떤 정보가 필요한지 고려하세요 (음식명, 이미지 등)
+   - **export 설정**: 다른 파일에서 import할 수 있도록 설정하세요
 
 2. **temperatureSlice 완성**
-   - 기본 틀 파일의 TODO 부분 완성
-   - 온도 선택 상태 관리 (null, 'cold', 'hot')
-   - 필요한 액션들 정의
-   - weatherSlice 구조 참고해서 비슷하게 작성
+   - **상태 구조**: 온도 선택 상태를 어떻게 관리할지 설계하세요
+   - **액션 정의**: 필요한 동작들을 생각해보세요
+   - weatherSlice를 참고해서 비슷한 패턴으로 작성하세요
 
 3. **menuSlice 완성**
-   - 현재 추천된 메뉴 정보 저장
-   - 추천 액션: 날씨+온도 조합을 받아서 해당하는 메뉴에서 랜덤 선택
-   - 특별한 경우 처리:
-     - 아무것도 선택하지 않은 경우: 전체 메뉴에서 랜덤
-     - 날씨만 선택: 해당 날씨의 모든 온도 메뉴에서 랜덤
-     - 온도만 선택: 모든 날씨의 해당 온도 메뉴에서 랜덤
-   - Math.random() 활용한 랜덤 로직 구현
+   - **추천 메뉴 상태**: 현재 추천된 메뉴 정보를 어떻게 저장할지 고려하세요
+   - **랜덤 추천 로직**: 날씨+온도 조합에 따른 메뉴 선택 알고리즘 구현
+   - **특별한 경우들 처리**:
+     - 아무것도 선택하지 않은 경우는 어떻게 할까요?
+     - 날씨만 선택했거나 온도만 선택한 경우는?
+   - Math.random() 활용 방법 학습
 
 4. **컴포넌트 완성**
-   - TemperatureSelector: 추운날/더운날 선택 버튼
-   - MenuRecommender: 추천 버튼과 결과 표시
-   - useSelector로 다른 slice 상태도 읽어오기 (날씨 상태 등)
-   - Redux 액션 실행하는 이벤트 핸들러 작성
+   - **TemperatureSelector**: 추운날/더운날 선택 UI
+   - **MenuRecommender**: 추천 버튼과 결과 표시 UI
+   - **다른 slice 상태 활용**: useSelector로 날씨 상태도 함께 사용하기
+   - **액션 연결**: 사용자 이벤트와 Redux 액션 연결하기
 
 **학습 포인트:**
 - 여러 slice 간의 데이터 연동 방법
@@ -282,38 +274,33 @@ git push -u origin feature/history-ui
 **주요 작업:**
 
 1. **Redux store 설정 완성** (`src/app/store.js`)
-   - 현재 빈 reducer 객체에 모든 slice들 연결
-   - 다른 팀원들이 작성한 slice 파일들을 import
-   - configureStore의 reducer 속성에 각 slice 추가
-   - 적절한 키 이름 사용 (weather, temperature, menu, history)
+   - **reducer 연결**: 모든 slice들을 store에 연결하는 방법 학습
+   - **키 이름 설계**: 각 slice에 어떤 이름을 부여할지 고려
+   - configureStore 사용법 익히기
 
 2. **localStorage 유틸리티** (`src/utils/localStorage.js` 새로 생성)
-   - localStorage에서 데이터 읽어오는 함수
-   - localStorage에 데이터 저장하는 함수
-   - JSON 변환 처리 (stringify/parse)
-   - 에러 처리 (try-catch 사용)
-   - 키 이름 정의: 'weather-menu-history'
+   - **데이터 저장/로드 함수**: localStorage 사용 패턴 학습
+   - **JSON 변환**: 객체와 문자열 간 변환 처리
+   - **에러 처리**: try-catch를 사용한 안전한 처리
+   - **키 이름 관리**: 일관된 키 이름 사용
 
 3. **historySlice 완성**
-   - 기본 틀 파일의 TODO 부분 완성
-   - localStorage에서 초기 데이터 로드하는 initialState
-   - 필요한 액션들: 기록 추가, 개별 삭제, 전체 삭제
-   - 각 액션 실행 시 localStorage에도 동시 저장
-   - 추천 기록 데이터 구조 설계 (메뉴명, 추천시간, 조건 등)
+   - **히스토리 데이터 구조**: 추천 기록을 어떻게 저장할지 설계
+     - 힌트: 메뉴명, 추천시간, 선택한 조건 등
+   - **localStorage 연동**: 초기 로드와 상태 변경 시 저장 로직
+   - **필요한 액션들**: 기록 추가, 개별 삭제, 전체 삭제 등
+   - 상태 변경 시마다 localStorage에 동기화하는 방법 고민
 
 4. **HistoryList 컴포넌트 완성**
-   - Redux 상태에서 히스토리 데이터 읽어오기
-   - 기록 목록을 화면에 표시
-   - 각 기록마다 삭제 버튼 구현
-   - 전체 삭제 버튼 구현
-   - useDispatch로 삭제 액션 실행
+   - **데이터 표시**: Redux 상태에서 히스토리 읽어와서 목록으로 표시
+   - **삭제 기능**: 각 기록의 삭제 버튼과 전체 삭제 버튼
+   - **빈 상태 처리**: 히스토리가 없을 때 표시할 내용
 
 5. **App.jsx 통합 작업**
-   - main.jsx에 Redux Provider 설정 추가
-   - 기존 HTML 구조를 실제 컴포넌트로 교체
-   - 각 컴포넌트들의 import 경로 설정
-   - 전체 레이아웃 및 반응형 디자인 완성
-   - 메뉴 추천 완료 시 히스토리에 자동 추가되도록 연동
+   - **Provider 설정**: main.jsx에 Redux Provider 추가
+   - **컴포넌트 교체**: HTML 구조를 실제 컴포넌트로 교체
+   - **import 경로**: 각 컴포넌트들의 올바른 import 설정
+   - **자동 히스토리 추가**: 메뉴 추천 완료 시 히스토리에 자동 저장되도록 연동
 
 **학습 포인트:**
 - Redux store의 전체 구조 이해
@@ -364,21 +351,16 @@ git push origin feature/내-브랜치명
 ### Q1: Tailwind CSS 스타일이 적용되지 않아요.
 
 **A:** 다음을 확인하세요:
-1. `src/index.css`에 Tailwind 지시문이 있는지 확인:
-   ```css
-   @tailwind base;
-   @tailwind components;
-   @tailwind utilities;
-   ```
-2. App.jsx에서 `import './index.css'` 했는지 확인
+1. `src/index.css`에 Tailwind 지시문이 있는지 확인
+2. App.jsx에서 CSS 파일을 import 했는지 확인
 3. 개발 서버 재시작: `npm run dev`
 
 ### Q2: Redux 상태가 업데이트되지 않아요.
 
 **A:** 체크리스트:
 1. store.js에 해당 slice가 연결되어 있는지 확인
-2. useSelector 경로 확인: `state.weather.selected` (올바른 경로)
-3. dispatch로 액션 호출: `dispatch(setWeather('blur'))`
+2. useSelector 경로가 올바른지 확인
+3. dispatch로 액션을 올바르게 호출했는지 확인
 4. Redux DevTools로 액션 실행 여부 확인
 
 ### Q3: 다른 팀원 코드와 충돌이 발생하면?
@@ -386,30 +368,17 @@ git push origin feature/내-브랜치명
 **A:** 
 ```bash
 git status  # 충돌 파일 확인
-# VS Code에서 충돌 부분 수정 (<<<<<<< ======= >>>>>>> 표시)
+# VS Code에서 충돌 부분 수정
 git add .
 git commit -m "resolve: develop 브랜치 충돌 해결"
 ```
 
-### Q4: 메뉴 데이터 구조를 어떻게 사용하나요?
+### Q4: localStorage는 어떻게 사용하나요?
 
-**A:** 팀원 B가 제안한 구조를 사용하세요:
-```javascript
-// 날씨+온도 조합으로 접근
-const menus = menuData[weather][temperature]; // 예: menuData['blur']['cold']
-
-// 전체 메뉴 접근 (아무것도 선택하지 않은 경우)
-const allMenus = Object.values(menuData)
-  .flatMap(weatherData => Object.values(weatherData))
-  .flat();
-```
-
-### Q5: localStorage 데이터가 저장되지 않아요.
-
-**A:** 
-1. 브라우저 개발자 도구 → Application → Local Storage 확인
-2. JSON.stringify/parse 사용 여부 확인
-3. try-catch로 에러 처리 확인
+**A:** 기본 패턴을 학습해보세요:
+1. 브라우저 개발자 도구에서 확인하는 방법
+2. JSON 형태로 저장/로드하는 방법
+3. 에러가 발생할 수 있는 상황과 처리 방법
 
 ---
 
